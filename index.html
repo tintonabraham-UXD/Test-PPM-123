@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Widget</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .widget {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      border-radius: 24px;
+      padding: 32px;
+      width: 320px;
+      color: white;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .location {
+      font-size: 18px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .date {
+      font-size: 13px;
+      opacity: 0.6;
+      margin-top: 4px;
+    }
+
+    .main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 0;
+    }
+
+    .temp {
+      font-size: 72px;
+      font-weight: 200;
+      line-height: 1;
+    }
+
+    .temp sup {
+      font-size: 28px;
+      vertical-align: super;
+    }
+
+    .icon {
+      font-size: 72px;
+    }
+
+    .condition {
+      font-size: 16px;
+      opacity: 0.85;
+      margin-bottom: 28px;
+      text-transform: capitalize;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .detail {
+      text-align: center;
+    }
+
+    .detail-label {
+      font-size: 11px;
+      opacity: 0.6;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .forecast {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .forecast-day {
+      text-align: center;
+    }
+
+    .forecast-day .day-name {
+      font-size: 11px;
+      opacity: 0.6;
+      text-transform: uppercase;
+    }
+
+    .forecast-day .day-icon {
+      font-size: 22px;
+      margin: 6px 0;
+    }
+
+    .forecast-day .day-temp {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .unit-toggle {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+      gap: 8px;
+    }
+
+    .unit-btn {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    .unit-btn.active {
+      background: rgba(255,255,255,0.35);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<div class="widget">
+  <div class="location">San Francisco, CA</div>
+  <div class="date" id="date"></div>
+
+  <div class="main">
+    <div class="temp" id="temp">72<sup>°F</sup></div>
+    <div class="icon" id="icon">☀️</div>
+  </div>
+
+  <div class="condition" id="condition">Sunny</div>
+
+  <div class="details">
+    <div class="detail">
+      <div class="detail-label">Humidity</div>
+      <div class="detail-value">58%</div>
+    </div>
+    <div class="detail">
+      <div class="detail-label">Wind</div>
+      <div class="detail-value">12 mph</div>
+    </div>
+    <div class="detail">
+      <div class="detail-label">UV Index</div>
+      <div class="detail-value">6</div>
+    </div>
+  </div>
+
+  <div class="forecast">
+    <div class="forecast-day">
+      <div class="day-name">Mon</div>
+      <div class="day-icon">🌤️</div>
+      <div class="day-temp">74°</div>
+    </div>
+    <div class="forecast-day">
+      <div class="day-name">Tue</div>
+      <div class="day-icon">🌧️</div>
+      <div class="day-temp">61°</div>
+    </div>
+    <div class="forecast-day">
+      <div class="day-name">Wed</div>
+      <div class="day-icon">⛅</div>
+      <div class="day-temp">67°</div>
+    </div>
+    <div class="forecast-day">
+      <div class="day-name">Thu</div>
+      <div class="day-icon">☀️</div>
+      <div class="day-temp">78°</div>
+    </div>
+    <div class="forecast-day">
+      <div class="day-name">Fri</div>
+      <div class="day-icon">☀️</div>
+      <div class="day-temp">80°</div>
+    </div>
+  </div>
+
+  <div class="unit-toggle">
+    <button class="unit-btn active" id="btn-f" onclick="setUnit('f')">°F</button>
+    <button class="unit-btn" id="btn-c" onclick="setUnit('c')">°C</button>
+  </div>
+</div>
+
+<script>
+  const tempF = 72;
+  let unit = 'f';
+
+  const forecastF = [74, 61, 67, 78, 80];
+
+  function toC(f) { return Math.round((f - 32) * 5 / 9); }
+
+  function setUnit(u) {
+    unit = u;
+    document.getElementById('btn-f').classList.toggle('active', u === 'f');
+    document.getElementById('btn-c').classList.toggle('active', u === 'c');
+
+    const display = u === 'f' ? tempF : toC(tempF);
+    const label = u === 'f' ? '°F' : '°C';
+    document.getElementById('temp').innerHTML = `${display}<sup>${label}</sup>`;
+
+    const days = document.querySelectorAll('.day-temp');
+    days.forEach((el, i) => {
+      const t = u === 'f' ? forecastF[i] : toC(forecastF[i]);
+      el.textContent = `${t}°`;
+    });
+  }
+
+  function setDate() {
+    const now = new Date();
+    document.getElementById('date').textContent = now.toLocaleDateString('en-US', {
+      weekday: 'long', month: 'long', day: 'numeric'
+    });
+  }
+
+  setDate();
+</script>
+
+</body>
+</html>
